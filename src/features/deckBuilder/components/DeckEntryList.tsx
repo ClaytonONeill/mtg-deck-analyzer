@@ -402,11 +402,9 @@ function EntryActions({
       >
         <Minus size={15} />
       </button>
+      {/* At the copy limit + is just disabled; the reason stays in the
+          accessible name only (a visible tooltip was too cramped here). */}
       {actions.showAdd && (
-      <span
-        className={actions.addBlocked ? "tooltip tooltip-left" : ""}
-        data-tip={actions.addBlocked ?? undefined}
-      >
         <button
           type="button"
           onClick={stop(actions.onAdd)}
@@ -420,7 +418,6 @@ function EntryActions({
         >
           <Plus size={15} />
         </button>
-      </span>
       )}
     </div>
   );
