@@ -188,3 +188,87 @@ export async function hydrateByIds(
     }
   }
 }
+
+export interface CardNameIdentifier {
+  name: string;
+  /** Set code; picks that printing when Scryfall knows it. */
+  set?: string;
+}
+
+/** Lookup key for a card name: case- and accent-insensitive. */
+export function cardNameKey(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * Resolves typed card names (an imported decklist) to Scryfall cards, in
+ * /cards/collection chunks on the shared schedule. A name sent with a set
+ * that Scryfall can't match is retried by name alone. `found` is keyed by
+ * `cardNameKey` of the full name and of each face, so a list that writes a
+ * double-faced card by its front face still matches. Unlike
+ * `hydrateByIds`, a failed request rejects: an import must not silently
+ * lose cards.
+ */
+export async function resolveCardsByName(
+  identifiers: CardNameIdentifier[],
+  signal: AbortSignal,
+): Promise<{ found: Map<string, ScryfallCard>; notFound: string[] }> {
+  const found = new Map<string, ScryfallCard>();
+  const remember = (card: ScryfallCard) => {
+    cardsById.set(card.id, card);
+    found.set(cardNameKey(card.name), card);
+    for (const face of card.card_faces ?? []) {
+      const key = cardNameKey(face.name);
+      if (!found.has(key)) found.set(key, card);
+    }
+  };
+
+  const lookup = async (batch: CardNameIdentifier[]) => {
+    const missed: CardNameIdentifier[] = [];
+    for (let i = 0; i < batch.length; i += COLLECTION_CHUNK) {
+      await waitTurn(signal);
+      const chunk = batch.slice(i, i + COLLECTION_CHUNK);
+      const res = await fetch(`${BASE}/cards/collection`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifiers: chunk.map((c) =>
+            c.set ? { name: c.name, set: c.set } : { name: c.name },
+          ),
+        }),
+        signal,
+      });
+      const data = await res.json();
+      if (!res.ok || data.object === "error") {
+        throw new Error(data.details ?? "Scryfall card lookup failed.");
+      }
+      ((data.data ?? []) as ScryfallCard[]).forEach(remember);
+      for (const id of (data.not_found ?? []) as CardNameIdentifier[]) {
+        if (id.name) missed.push(id);
+      }
+    }
+    return missed;
+  };
+
+  const unique = new Map<string, CardNameIdentifier>();
+  for (const id of identifiers) {
+    const key = cardNameKey(id.name);
+    if (!unique.has(key)) unique.set(key, id);
+  }
+
+  const missed = await lookup([...unique.values()]);
+  const retry = missed.filter((m) => m.set).map((m) => ({ name: m.name }));
+  const stillMissed = retry.length ? await lookup(retry) : [];
+
+  const notFound = [
+    ...missed.filter((m) => !m.set),
+    ...stillMissed,
+  ]
+    .map((m) => m.name)
+    .filter((name) => !found.has(cardNameKey(name)));
+  return { found, notFound };
+}
