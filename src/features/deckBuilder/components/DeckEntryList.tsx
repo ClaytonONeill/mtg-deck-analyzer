@@ -99,7 +99,7 @@ interface RowActions {
  *   shows), brought to the front on hover/focus.
  * A sideboard group follows the main deck in 60-card formats. Cards that
  * break the format's rules (e.g. after a format switch) are flagged, not
- * removed. Hovering a card shows the full image (desktop); the chosen view
+ * removed. Hovering or tapping a card shows the full image; the chosen view
  * is remembered per browser.
  */
 export default function DeckEntryList({ deck, onDeckChange }: DeckEntryListProps) {

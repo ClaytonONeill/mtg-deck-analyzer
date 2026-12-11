@@ -176,7 +176,7 @@ On desktop (`md` and up), tabs show as a bordered tab bar. Below `md`, they show
 
 | Sub-tab | Contents |
 |---|---|
-| Swaps (default) | Out→in card pairs grouped by card type, paired by the main-deck card each replaces. Unpaired changes show "Nothing added" / "Nothing removed". Clicking a pair opens both cards full size; desktop hover shows a card preview. |
+| Swaps (default) | Out→in card pairs grouped by card type, paired by the main-deck card each replaces. Unpaired changes show "Nothing added" / "Nothing removed". Clicking a pair opens both cards full size; hovering a card with a mouse shows a card preview. |
 | Charts | **By Type** / **By Mana Value** toggle and **Include Lands** toggle. A head-to-head bar chart (Base muted, Target in the primary color), then each side's color-stacked chart on a shared y-axis. |
 | Stats | Base / Target / Change tables: Overview, Card types, Card roles, Color demand, Objective tags. Empty sections are hidden. |
 
