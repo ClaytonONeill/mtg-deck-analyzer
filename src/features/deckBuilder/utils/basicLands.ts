@@ -1,5 +1,5 @@
 // Types
-import type { ScryfallCard } from "@/types";
+import type { DeckEntry, ScryfallCard } from "@/types";
 
 // Utils
 import { FORMAT_ORDER } from "@/features/formats/formats";
@@ -22,11 +22,11 @@ export const BASIC_LANDS: ScryfallCard[] = [
     legalities: BASIC_LEGALITIES,
     image_uris: {
       small:
-        "https://cards.scryfall.io/small/front/b/c/bc71ebf6-2056-41f7-be35-b2e5c34afa99.jpg",
+        "https://cards.scryfall.io/small/front/4/e/4ef17ed4-a9b5-4b8e-b4cb-2ecb7e5898c3.jpg",
       normal:
-        "https://cards.scryfall.io/normal/front/b/c/bc71ebf6-2056-41f7-be35-b2e5c34afa99.jpg",
+        "https://cards.scryfall.io/normal/front/4/e/4ef17ed4-a9b5-4b8e-b4cb-2ecb7e5898c3.jpg",
       large:
-        "https://cards.scryfall.io/large/front/b/c/bc71ebf6-2056-41f7-be35-b2e5c34afa99.jpg",
+        "https://cards.scryfall.io/large/front/4/e/4ef17ed4-a9b5-4b8e-b4cb-2ecb7e5898c3.jpg",
     },
   },
   {
@@ -41,11 +41,11 @@ export const BASIC_LANDS: ScryfallCard[] = [
     legalities: BASIC_LEGALITIES,
     image_uris: {
       small:
-        "https://cards.scryfall.io/small/front/0/2/026e4057-1e64-4e1b-8a0b-a41c8b37de1c.jpg",
+        "https://cards.scryfall.io/small/front/1/7/17e2b637-72b1-4457-aaba-66d51107be4c.jpg",
       normal:
-        "https://cards.scryfall.io/normal/front/0/2/026e4057-1e64-4e1b-8a0b-a41c8b37de1c.jpg",
+        "https://cards.scryfall.io/normal/front/1/7/17e2b637-72b1-4457-aaba-66d51107be4c.jpg",
       large:
-        "https://cards.scryfall.io/large/front/0/2/026e4057-1e64-4e1b-8a0b-a41c8b37de1c.jpg",
+        "https://cards.scryfall.io/large/front/1/7/17e2b637-72b1-4457-aaba-66d51107be4c.jpg",
     },
   },
   {
@@ -60,11 +60,11 @@ export const BASIC_LANDS: ScryfallCard[] = [
     legalities: BASIC_LEGALITIES,
     image_uris: {
       small:
-        "https://cards.scryfall.io/small/front/f/a/fa5b3a10-de4a-4f8d-8f58-b86ac6e4d434.jpg",
+        "https://cards.scryfall.io/small/front/3/1/319bc1f0-ee42-44e5-b08b-735613ded2ba.jpg",
       normal:
-        "https://cards.scryfall.io/normal/front/f/a/fa5b3a10-de4a-4f8d-8f58-b86ac6e4d434.jpg",
+        "https://cards.scryfall.io/normal/front/3/1/319bc1f0-ee42-44e5-b08b-735613ded2ba.jpg",
       large:
-        "https://cards.scryfall.io/large/front/f/a/fa5b3a10-de4a-4f8d-8f58-b86ac6e4d434.jpg",
+        "https://cards.scryfall.io/large/front/3/1/319bc1f0-ee42-44e5-b08b-735613ded2ba.jpg",
     },
   },
   {
@@ -79,11 +79,11 @@ export const BASIC_LANDS: ScryfallCard[] = [
     legalities: BASIC_LEGALITIES,
     image_uris: {
       small:
-        "https://cards.scryfall.io/small/front/a/a/aa68a3d3-f9e6-4f35-9a57-8d6e9a9e7b8a.jpg",
+        "https://cards.scryfall.io/small/front/2/7/279df7e2-2a3b-464a-a7df-e91da28e3a8c.jpg",
       normal:
-        "https://cards.scryfall.io/normal/front/a/a/aa68a3d3-f9e6-4f35-9a57-8d6e9a9e7b8a.jpg",
+        "https://cards.scryfall.io/normal/front/2/7/279df7e2-2a3b-464a-a7df-e91da28e3a8c.jpg",
       large:
-        "https://cards.scryfall.io/large/front/a/a/aa68a3d3-f9e6-4f35-9a57-8d6e9a9e7b8a.jpg",
+        "https://cards.scryfall.io/large/front/2/7/279df7e2-2a3b-464a-a7df-e91da28e3a8c.jpg",
     },
   },
   {
@@ -98,11 +98,22 @@ export const BASIC_LANDS: ScryfallCard[] = [
     legalities: BASIC_LEGALITIES,
     image_uris: {
       small:
-        "https://cards.scryfall.io/small/front/3/1/31b5c8c4-ba75-4f81-9d5e-5e8e2e9e7b8a.jpg",
+        "https://cards.scryfall.io/small/front/d/2/d232fcc2-12f6-401a-b1aa-ddff11cb9378.jpg",
       normal:
-        "https://cards.scryfall.io/normal/front/3/1/31b5c8c4-ba75-4f81-9d5e-5e8e2e9e7b8a.jpg",
+        "https://cards.scryfall.io/normal/front/d/2/d232fcc2-12f6-401a-b1aa-ddff11cb9378.jpg",
       large:
-        "https://cards.scryfall.io/large/front/3/1/31b5c8c4-ba75-4f81-9d5e-5e8e2e9e7b8a.jpg",
+        "https://cards.scryfall.io/large/front/d/2/d232fcc2-12f6-401a-b1aa-ddff11cb9378.jpg",
     },
   },
 ];
+
+const BASIC_LANDS_BY_ID = new Map(BASIC_LANDS.map((l) => [l.id, l]));
+
+/** Saved decks store each card's JSON, so basics added before an image fix
+ * keep their old URLs. Re-point them at the current `BASIC_LANDS` images. */
+export function withCurrentBasicLandImages(entries: DeckEntry[]): DeckEntry[] {
+  return entries.map((e) => {
+    const basic = BASIC_LANDS_BY_ID.get(e.card.id);
+    return basic ? { ...e, card: { ...e.card, image_uris: basic.image_uris } } : e;
+  });
+}
