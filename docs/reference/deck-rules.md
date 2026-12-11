@@ -76,7 +76,7 @@ Copies are counted **by card name**, across the commander, partner, main deck, a
 | Location | Zone | Options | Result on failure |
 | --- | --- | --- | --- |
 | Deck builder card search (`useDeckBuilder.addCard`) | The **Main deck** / **Sideboard** toggle | — | The card isn't added. An alert shows `reason`: red for `illegal`, blue for `copies`, amber otherwise. |
-| Deck builder decklist **+** button (`DeckEntryList`) | The row's zone | Live legalities | The button is disabled and its tooltip shows `reason`. It is hidden on cards that can never have a second copy, such as Commander singletons. |
+| Deck builder decklist **+** button (`DeckEntryList`) | The row's zone | Live legalities | The button is disabled (`reason` is in its accessible name only). It is hidden on cards that can never have a second copy, such as Commander singletons. |
 | Deck builder Basic Lands panel | Main | None (basics always pass) | The **+** buttons are disabled when the main deck is at its maximum (Commander: 100). |
 | Gallery swap sidebar (`CardGallery` → `SwapSidebar`) | Main | `ignoreSize`, live legalities | The deck is checked with every pending swap applied and one copy of the outgoing card removed. A failure blocks selection. Search shows `reason` in a red alert, except `copies`, which is blue. Wishlist tiles show **IN DECK** for `copies`, and otherwise **ILLEGAL** with "Outside color identity" or "Not legal in this format". |
 | Deck detail Suggestions **Add to deck** (`handleQuickAdd`) | Main | — | Nothing happens. Suggestions appear only for Commander decks. |

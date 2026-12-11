@@ -107,7 +107,7 @@ Search text and color filters are not saved. They reset when you leave the page.
 | The 99 / Add to main deck / Add to sideboard | Card search (placeholder "Search *format*-legal cards..."), limited to cards legal in the deck's format. Shown once a commander is set in Commander, and at once in other formats. Disabled at 100 cards in Commander, and when the sideboard is full. A card that can't be added shows a dismissible alert with the reason. |
 | Basic Lands | Controls for adding basic lands to the main deck. Lists only basics within the commander's color identity in Commander, and all five otherwise. **+** is disabled at 100 cards in Commander. |
 | Deck at a Glance | Sidebar stats: main-deck count against 100 or "60+", the sideboard count (60-card formats), Lands (with the format's typical range), Avg MV (nonland), Price (main deck and sideboard), and a mana curve. Commander decks also show Card Role counts against target values ("Detected from card text. Targets are rough Commander norms."). |
-| Decklist | The deck's cards by type, then a **Sideboard** group, with a **List** / **Stacks** view toggle. Each card has **−** (remove a copy), **+** (add a copy; hidden on cards that can only have one copy, and disabled with a tooltip at the limit), and in 60-card formats a button that moves a copy between main deck and sideboard. Cards that break the format's rules are flagged with the reason, under a summary alert. Empty text: "No cards yet. Search above to start adding to the 99." (Commander) or "No cards yet. Search above to start building your deck." |
+| Decklist | The deck's cards by type, then a **Sideboard** group, with a **List** / **Stacks** view toggle. Each card has **−** (remove a copy), **+** (add a copy; hidden on cards that can only have one copy, and disabled at the limit), and in 60-card formats a button that moves a copy between main deck and sideboard. Cards that break the format's rules are flagged with the reason, under a summary alert. Empty text: "No cards yet. Search above to start adding to the 99." (Commander) or "No cards yet. Search above to start building your deck." |
 
 ## Deck Detail (`/deck/:deckId`)
 
@@ -176,7 +176,7 @@ On desktop (`md` and up), tabs show as a bordered tab bar. Below `md`, they show
 
 | Sub-tab | Contents |
 |---|---|
-| Swaps (default) | Out→in card pairs grouped by card type, paired by the main-deck card each replaces. Unpaired changes show "Nothing added" / "Nothing removed". Clicking a pair opens both cards full size; desktop hover shows a card preview. |
+| Swaps (default) | Out→in card pairs grouped by card type, paired by the main-deck card each replaces. Unpaired changes show "Nothing added" / "Nothing removed". Clicking a pair opens both cards full size; hovering a card with a mouse shows a card preview. |
 | Charts | **By Type** / **By Mana Value** toggle and **Include Lands** toggle. A head-to-head bar chart (Base muted, Target in the primary color), then each side's color-stacked chart on a shared y-axis. |
 | Stats | Base / Target / Change tables: Overview, Card types, Card roles, Color demand, Objective tags. Empty sections are hidden. |
 
