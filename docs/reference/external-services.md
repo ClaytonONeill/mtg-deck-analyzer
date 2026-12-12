@@ -52,6 +52,7 @@ Read methods return `[]` or `undefined` on error. Write methods throw. Column ty
 | `/cards/search` | GET | `useCardSearch.ts` | `q=<query> format:commander` (plus `is:commander` for commander search), `order=name` | Deck-builder card and commander search |
 | `/cards/search` | GET | `scryfallRecs.ts` (`searchScryfall`) | `q=<signal query>`, `order=edhrec`, `unique=cards` | One request per suggestion signal |
 | `/cards/collection` | POST | `scryfallRecs.ts` (`hydrateByIds`) | `{ identifiers: [{ id }, …] }`, up to 75 ids | Loads full cards for EDHREC candidates |
+| `/cards/collection` | POST | `scryfallRecs.ts` (`resolveCardsByName`) | `{ identifiers: [{ name, set? }, …] }`, up to 75 names | Resolves card names in an imported decklist; names whose set didn't match are retried by name alone |
 | `/cards/collection` | POST | `CardPriceContext.tsx` (`fetchPrices`) | `{ identifiers: [{ id }, …] }`, up to 75 ids | Live price refresh |
 | `/cards/named` | GET (as `<img src>`) | `utils.ts` (`configureBasicLandEndpoint`) | `exact=<land>`, `format=image`, `version=normal` | Basic land images in `HandSimulator` and `SelectedCategoryModal` |
 
@@ -65,7 +66,7 @@ Each module paces its requests differently:
 
 | Module | Pacing |
 | --- | --- |
-| `scryfallRecs.ts` | One module-level schedule, `REQUEST_SPACING_MS = 550`. Every search and collection request calls `waitTurn()` first, so all suggestion requests are at least 550 ms apart. This holds across both suggestion panels (`DeckDetailPage` and `SwapSidebar`). Waits can be aborted. |
+| `scryfallRecs.ts` | One module-level schedule, `REQUEST_SPACING_MS = 550`. Every search and collection request, including decklist imports (`resolveCardsByName`), calls `waitTurn()` first, so all of them are at least 550 ms apart. This holds across both suggestion panels (`DeckDetailPage` and `SwapSidebar`). Waits can be aborted. |
 | `CardPriceContext.tsx` | `BATCH_DELAY_MS = 500` between its own 75-id batches. It doesn't use the `scryfallRecs.ts` schedule. |
 | `useCardSearch.ts` | 350 ms debounce while typing; Enter (`searchNow`) skips the debounce. Queries shorter than 3 characters send nothing. A new search aborts the one in flight. No shared schedule. |
 | `configureBasicLandEndpoint` | None. The browser loads the image URL. |

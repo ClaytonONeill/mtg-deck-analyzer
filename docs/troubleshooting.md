@@ -34,7 +34,7 @@ The app has no screen for choosing a new password. Nothing in `src/` calls `supa
 
 **Cause:** the file is valid JSON, but it isn't a deck exported by this app. **Import Deck** needs an `id`, a `name`, a `createdAt` and an `updatedAt` (all strings) and an `entries` array.
 
-**Fix:** import a `.json` file you exported from this app, not a text list or a file from another deck site. If you edited the file by hand, put back any of those five fields you removed. The full format is in [Deck file formats](reference/deck-file-formats.md).
+**Fix:** if the file came from another deck site, paste its decklist into the **Import Deck** dialog, or choose its `.txt`, `.dek` or `.csv` export instead, since those are read as decklists. If it is a file from this app that you edited by hand, put back any of those five fields you removed. The full format is in [Deck file formats](reference/deck-file-formats.md).
 
 ### Fix "Invalid deck file — Commander decks can only contain one copy of: …"
 

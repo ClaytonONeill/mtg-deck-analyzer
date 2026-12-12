@@ -7,8 +7,11 @@ import CardImageTooltip from "@/components/CardImageTooltip/CardImageTooltip";
 // Types
 import type { ScryfallCard } from "@/types";
 
-// Hover previews only make sense with a real pointer and room beside the list.
-const PREVIEW_MEDIA = "(hover: hover) and (min-width: 1024px)";
+// Mouse hover only with a real pointer. Touch browsers emulate mouseenter on
+// tap, and iOS Safari swallows the click when that changes the page, so taps
+// on a row's buttons or a search result would need two taps. Touch screens get
+// the preview from focus instead. No width limit: the tooltip fits any viewport.
+const HOVER_MEDIA = "(hover: hover)";
 
 type Hovered = { card: ScryfallCard; rect: DOMRect } | null;
 
@@ -19,15 +22,15 @@ type Hovered = { card: ScryfallCard; rect: DOMRect } | null;
  *   <li {...previewProps(card)}>…</li>
  *   {preview}
  *
- * Also responds to keyboard focus, and hides on scroll (the preview is placed
- * from the row's rect at hover time, so it would drift once the list moves).
+ * Also responds to focus, which is how a tap shows it on touch screens (rows
+ * are focusable), and hides on scroll (the preview is placed from the row's
+ * rect at hover time, so it would drift once the list moves).
  */
 export function useCardHoverPreview() {
   const [hovered, setHovered] = useState<Hovered>(null);
 
   const show = useCallback(
     (card: ScryfallCard, e: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
-      if (!window.matchMedia(PREVIEW_MEDIA).matches) return;
       setHovered({ card, rect: e.currentTarget.getBoundingClientRect() });
     },
     [],
@@ -42,7 +45,9 @@ export function useCardHoverPreview() {
 
   const previewProps = useCallback(
     (card: ScryfallCard) => ({
-      onMouseEnter: (e: MouseEvent<HTMLElement>) => show(card, e),
+      onMouseEnter: (e: MouseEvent<HTMLElement>) => {
+        if (window.matchMedia(HOVER_MEDIA).matches) show(card, e);
+      },
       onMouseLeave: hide,
       onFocus: (e: FocusEvent<HTMLElement>) => show(card, e),
       onBlur: hide,

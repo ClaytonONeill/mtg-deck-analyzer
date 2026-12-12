@@ -14,6 +14,7 @@ import { supabase } from "@/lib/supabase";
 // Utils
 import { inferCategory } from "@/utils/utils";
 import { mergeColorIdentities } from "@/features/deckBuilder/utils/partnerUtils";
+import { withCurrentBasicLandImages } from "@/features/deckBuilder/utils/basicLands";
 import {
   FORMATS,
   checkCardAdd,
@@ -53,8 +54,8 @@ function rowToDeck(row: DeckRow): Deck {
     commander: row.commander ?? null,
     partner: row.partner ?? null,
     colorIdentity: row.color_identity ?? [],
-    entries: row.entries ?? [],
-    sideboard: row.sideboard ?? [],
+    entries: withCurrentBasicLandImages(row.entries ?? []),
+    sideboard: withCurrentBasicLandImages(row.sideboard ?? []),
     objectives: row.objectives ?? [],
     versions: row.versions ?? [],
     createdAt: row.created_at,
