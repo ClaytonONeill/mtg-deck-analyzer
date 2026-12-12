@@ -18,7 +18,7 @@ Steps for a specific task, for when you already know the basics.
 ### Using the app
 
 - [Build a deck for Standard, Pioneer, Modern, Legacy, Vintage, or Pauper](how-to/build-a-60-card-deck.md): pick a format, use the sideboard and copy controls, change a deck's format, and see where else it's legal.
-- [Import and export a deck](how-to/import-and-export-a-deck.md): save a deck to a file, or bring an exported JSON deck back in.
+- [Import and export a deck](how-to/import-and-export-a-deck.md): save a deck to a file, bring an exported JSON deck back in, or import a decklist from Moxfield, Archidekt, MTG Arena, MTGO and other sites.
 - [Set up partner commanders](how-to/set-up-partner-commanders.md): add, change, or remove a second commander when the commander has Partner.
 - [Tag cards and set a deck strategy](how-to/tag-cards-and-set-strategy.md): create objectives, tag cards with them, set the deck's Strategy, and filter the gallery by tag.
 - [Manage deck versions](how-to/manage-deck-versions.md): save, update, switch, compare, promote, and delete a deck's versions.
@@ -39,7 +39,7 @@ Facts to look up: what exists, what it's called, and how it behaves.
 - [Screens and tabs](reference/screens-and-tabs.md): every route, every Deck Detail tab, and the controls on each.
 - [Deck rules](reference/deck-rules.md): each format's deck-construction rules, the functions behind them, and where each one is checked.
 - [Card Roles](reference/card-roles.md): every Card Role detected from rules text, what text triggers it, and where it shows up.
-- [Deck file formats](reference/deck-file-formats.md): the JSON, Excel, and text export formats, and the JSON schema **Import Deck** accepts.
+- [Deck file formats](reference/deck-file-formats.md): the JSON, Excel, and text export formats, the JSON schema **Import Deck** accepts, and the decklist syntax it reads from other sites.
 - [Data model](reference/data-model.md): the domain types in `src/types/index.ts` and how `src/store/` maps them to Supabase tables.
 - [Configuration and commands](reference/configuration-and-commands.md): environment variables, npm scripts, build configuration, commit gates, and deployment settings.
 - [External services](reference/external-services.md): every external service the browser calls, the endpoints, the calling modules, and the limits.

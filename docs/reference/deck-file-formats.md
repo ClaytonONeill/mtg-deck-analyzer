@@ -1,10 +1,10 @@
 # Deck file formats
 
-This page specifies the three deck export formats (JSON, Excel, and text) and the JSON schema that **Import Deck** accepts.
+This page specifies the three deck export formats (JSON, Excel, and text), the JSON schema that **Import Deck** accepts, and the decklist formats it reads from other deckbuilding sites.
 
 For the steps to import or export a deck, see [Import and export a deck](../how-to/import-and-export-a-deck.md). For how decks are stored, see [Data model](data-model.md).
 
-Source: `src/store/deckStore.ts` (`defaultExportFilename`, `buildDeckTextExport`, `buildDeckExportBlob`, `buildDeckXlsxBlob`, `importDeckFromFile`, `isValidDeck`), `src/features/formats/formats.ts` (`getDeckViolations`, `maxCopies`) and `src/types/index.ts`.
+Source: `src/store/deckStore.ts` (`defaultExportFilename`, `buildDeckTextExport`, `buildDeckExportBlob`, `buildDeckXlsxBlob`, `importDeckFromFile`, `isValidDeck`), `src/features/formats/formats.ts` (`getDeckViolations`, `maxCopies`), `src/features/deckImport/` (`parseDecklist`, `guessFormat`, `buildDeckFromParsed`), `src/features/recommendations/utils/scryfallRecs.ts` (`resolveCardsByName`) and `src/types/index.ts`.
 
 ## Format summary
 
@@ -12,9 +12,9 @@ Source: `src/store/deckStore.ts` (`defaultExportFilename`, `buildDeckTextExport`
 | --- | --- | --- | --- | --- |
 | JSON | "JSON" | `.json` | `application/json` | Yes |
 | Excel | "Excel (.xlsx)" | `.xlsx` | `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` | No |
-| Text | "Text List" | `.txt` | `text/plain` | No |
+| Text | "Text List" | `.txt` | `text/plain` | Yes, as a decklist (see [Importing from other sites](#importing-from-other-sites)) |
 
-The import file picker accepts `.json` files only.
+The import file picker accepts `.txt`, `.dek`, `.csv` and `.json`. A `.json` file is restored as a full deck record. Every other file, and pasted text, is read as a decklist: only card names, quantities, zones and set codes are kept.
 
 ## Default filenames
 
@@ -255,3 +255,73 @@ Deck
 | `Color Identity` | `card.color_identity` joined with no separator (for example `GU`; empty for colorless) |
 
 Objectives, Strategy, versions, prices, and images are not included.
+
+## Importing from other sites
+
+**Import Deck** reads a decklist and then looks up every card name on Scryfall. How the source is detected:
+
+| Source | Detected when |
+| --- | --- |
+| MTGO `.dek` (XML) | The file name ends in `.dek`, or the text starts with `<` |
+| CSV | The file name ends in `.csv`, or the first line contains a comma and a name column |
+| Text | Anything else, including pasted text and `.txt` files |
+
+### Text
+
+One card per line, as `<quantity> <name>`. Lines are trimmed and blank lines are allowed.
+
+| Syntax | Example | Meaning | Used by |
+| --- | --- | --- | --- |
+| Quantity | `4 Name`, `4x Name`, `4 x Name` | Copies. A line with no quantity counts as 1. | All |
+| Section header | `Commander`, `Deck`, `Main`, `Mainboard`, `Sideboard`, `Companion`, `Maybeboard`, `Considering`, `Tokens` | Sets the zone for the lines that follow. Case-insensitive, with an optional `//` prefix, `:` suffix or `(count)`. `Companion` goes to the sideboard. `Maybeboard`, `Considering` and `Tokens` are skipped. | MTG Arena, Deckstats, Moxfield |
+| Type heading | `Creatures (20)`, `Lands` | Ignored | MTGGoldfish, Moxfield |
+| `SB:` prefix | `SB: 2 Duress` | Sideboard | MTGO, TappedOut, Deckstats |
+| Printing | `1 Sol Ring (C21) 263` | `C21` picks the printing; the collector number is ignored | MTG Arena, Moxfield, Archidekt |
+| `*CMDR*` | `1x Atraxa, Praetors' Voice *CMDR*` | Commander | TappedOut |
+| `[Category]` | `1x Atraxa (c16) 28 [Commander{top}]` | `Commander` marks the commander, `Sideboard` the sideboard, and `Maybeboard` skips the card. Other categories are dropped. | Archidekt |
+| `# !Commander` | `1 Atraxa # !Commander` | Commander. Any other `#…` comment is dropped. | Deckstats |
+| Flags | `*F*`, `*E*`, `^Have,#37d67a^` | Dropped | Moxfield, Archidekt |
+| Deck name | `About` then `Name My Deck`; `//NAME: My Deck` | Fills **Deck name** | MTG Arena, Deckstats |
+| Comment | a line starting with `#` or `//` | Ignored | Deckstats |
+
+Split cards written with one slash (`Fire/Ice`, MTGO style) are read as `Fire // Ice`. Repeated lines for the same card in the same zone are added together.
+
+When a list has no section headers at all, blank lines split it into blocks. The largest block is the main deck and every other block is the sideboard (MTGO, MTGGoldfish). A block of 1–2 cards is a **commander candidate**, which covers sites that list the commander apart from the deck without marking it.
+
+### MTGO `.dek`
+
+Each `<Cards Quantity="…" Name="…" Sideboard="true|false">` element is one line. `Sideboard="true"` puts it in the sideboard.
+
+### CSV
+
+The first row is the header. Column names are case-insensitive:
+
+| Field | Accepted column names | Required |
+| --- | --- | --- |
+| Name | `Name`, `Card Name`, `Card` | Yes |
+| Quantity | `Count`, `Quantity`, `Qty`, `Amount`, `Total Qty` | No; 1 when absent |
+| Set | `Edition`, `Set`, `Set Code`, `Edition Code` | No; used only when it is a 2–6 character code |
+| Zone | `Board`, `Category`, `Categories`, `Section`, `Zone` | No; a value containing `commander` → commander, `side` → sideboard, `maybe`/`consider`/`token` → skipped |
+
+Quoted fields and doubled quotes (`""`) follow RFC 4180.
+
+### Commander candidates
+
+With no commander marker anywhere in the list, a sideboard of 1–2 cards (how MTGO exports a commander) is also treated as commander candidates.
+
+### Format guess
+
+The **Format** select defaults to Commander when the list marks a commander or has 98–101 cards in total. Otherwise the user chooses.
+
+### Card lookup
+
+Names go to Scryfall's `/cards/collection` in batches of 75, on the shared 550 ms schedule (see [External services](external-services.md)). A name sent with a set code that Scryfall can't match is retried by name alone. Matching is case- and accent-insensitive and also accepts the front face of a double-faced card. Names that still don't match are listed in the preview and skipped.
+
+Basic lands (Plains, Island, Swamp, Mountain, Forest) use the builder's own basic land cards, so the Basic Lands panel adjusts the same entries.
+
+### Building the deck
+
+- **Commander**: the chosen commander and partner take one copy each out of the list. Other cards marked as commander, and unchosen commander candidates, go to the main deck. Every other sideboard card is left out, and the preview gives the count.
+- **Other formats**: commander-marked cards go to the main deck. The sideboard is kept.
+
+Copy-limit breaks, the same check JSON import uses (see [Copy-limit rejection](#copy-limit-rejection)), block the import. Banned or not-legal cards and cards outside the commander's color identity are imported and flagged in the builder. The preview lists up to five of them.

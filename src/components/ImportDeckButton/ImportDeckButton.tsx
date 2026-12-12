@@ -1,11 +1,17 @@
 // Modules
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 // Store
 import { importDeckFromFile, deckStore } from "@/store/deckStore";
 
+// Components
+import ImportDeckModal from "./ImportDeckModal";
+
 // Types
 import type { Deck } from "@/types";
+
+// Icons
+import { Import } from "lucide-react";
 
 type ConflictChoice = "keep" | "overwrite";
 
@@ -16,16 +22,16 @@ interface ImportDeckButtonProps {
 export default function ImportDeckButton({
   onImported,
 }: ImportDeckButtonProps) {
+  const [modalOpen, setModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [conflictDeck, setConflictDeck] = useState<Deck | null>(null);
   const [incomingDeck, setIncomingDeck] = useState<Deck | null>(null);
   const [importing, setImporting] = useState(false);
 
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  /** The app's own JSON export: restored as-is, with a conflict check on
+   * its deck id. */
+  const handleJsonFile = async (file: File) => {
+    setModalOpen(false);
     setError(null);
     setImporting(true);
 
@@ -44,8 +50,6 @@ export default function ImportDeckButton({
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed.");
       setImporting(false);
-    } finally {
-      if (inputRef.current) inputRef.current.value = "";
     }
   };
 
@@ -77,41 +81,54 @@ export default function ImportDeckButton({
 
   return (
     <>
-      <input
-        ref={inputRef}
-        type="file"
-        accept=".json"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-
       <button
-        onClick={() => !importing && inputRef.current?.click()}
+        onClick={() => {
+          setError(null);
+          setModalOpen(true);
+        }}
         disabled={importing}
         className="btn btn-sm bg-base-300 px-4 py-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {importing ? (
           <>
-            <span className="w-3.5 h-3.5 border-2 border-base-500 border-t-white rounded-full animate-spin shrink-0" />
+            <span className="loading loading-spinner loading-xs" />
             Importing...
           </>
         ) : (
-          "Import Deck"
+          <>
+            <Import size={16} />
+            Import Deck
+          </>
         )}
       </button>
 
-      {error && <p className="text-xs text-red-400 mt-1">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs md:text-sm text-error mt-1">
+          {error}
+        </p>
+      )}
 
-      {/* Conflict modal */}
+      {modalOpen && (
+        <ImportDeckModal
+          onClose={() => setModalOpen(false)}
+          onImported={(deck) => {
+            setModalOpen(false);
+            onImported(deck);
+          }}
+          onJsonFile={(file) => void handleJsonFile(file)}
+        />
+      )}
+
+      {/* Conflict modal (JSON files only) */}
       {conflictDeck && incomingDeck && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
-            <h2 className="text-white font-bold text-lg mb-2">
+        <dialog className="modal" open>
+          <div className="modal-box max-w-md">
+            <h2 className="text-lg font-bold text-base-content mb-2">
               Deck Already Exists
             </h2>
-            <p className="text-slate-400 text-sm mb-6">
+            <p className="text-sm md:text-base text-base-content/70 mb-6">
               A deck named{" "}
-              <span className="text-white font-semibold">
+              <span className="font-semibold text-base-content">
                 "{conflictDeck.name}"
               </span>{" "}
               already exists in your library. What would you like to do?
@@ -121,11 +138,11 @@ export default function ImportDeckButton({
               <button
                 onClick={() => resolveConflict("overwrite")}
                 disabled={importing}
-                className="w-full bg-[#1971c2] hover:bg-blue-500 disabled:opacity-50 text-white font-semibold py-3 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
+                className="btn btn-primary w-full"
               >
                 {importing ? (
                   <>
-                    <span className="w-3.5 h-3.5 border-2 border-blue-300 border-t-white rounded-full animate-spin" />
+                    <span className="loading loading-spinner loading-sm" />
                     Saving...
                   </>
                 ) : (
@@ -135,10 +152,10 @@ export default function ImportDeckButton({
               <button
                 onClick={() => resolveConflict("keep")}
                 disabled={importing}
-                className="w-full bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white font-semibold py-3 rounded-lg transition-colors text-sm"
+                className="btn btn-neutral w-full"
               >
                 Keep both{" "}
-                <span className="text-slate-400 font-normal">
+                <span className="font-normal opacity-70">
                   (imported copy renamed)
                 </span>
               </button>
@@ -148,13 +165,13 @@ export default function ImportDeckButton({
                   setIncomingDeck(null);
                 }}
                 disabled={importing}
-                className="w-full text-slate-500 hover:text-slate-300 disabled:opacity-50 text-sm py-2 transition-colors"
+                className="btn btn-ghost w-full"
               >
                 Cancel
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );
