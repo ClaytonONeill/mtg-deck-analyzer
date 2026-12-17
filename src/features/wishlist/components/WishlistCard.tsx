@@ -1,20 +1,20 @@
 // Modules
-import { useState } from "react";
+import { useState } from 'react';
 
 // Types
-import type { Deck, Objective, WishlistEntry } from "@/types";
+import type { Deck, Objective, WishlistEntry } from '@/types';
 
 // Components
-import CardPrice from "@/components/CardPrice/CardPrice";
-import ManaCost from "@/components/ManaSymbol/ManaCost";
-import ObjectiveAssignMenu from "@/features/objectives/components/ObjectiveAssignMenu";
-import ObjectivePill from "@/features/objectives/components/ObjectivePill";
+import CardPrice from '@/components/CardPrice/CardPrice';
+import ManaCost from '@/components/ManaSymbol/ManaCost';
+import ObjectiveAssignMenu from '@/features/objectives/components/ObjectiveAssignMenu';
+import ObjectivePill from '@/features/objectives/components/ObjectivePill';
 
 // Utils
-import { getCardImageUris } from "@/utils/cardImage";
+import { getCardImageUris } from '@/utils/cardImage';
 
 // Icons
-import { X } from "lucide-react";
+import { X } from 'lucide-react';
 
 interface WishlistCardProps {
   entry: WishlistEntry;
@@ -60,7 +60,7 @@ export default function WishlistCard({
           <img
             src={getCardImageUris(entry.card)?.large}
             alt={entry.card.name}
-            className="w-2/3 sm:w-full h-auto sm:h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-300 rounded-xl sm:rounded-none shadow-lg sm:shadow-none"
+            className="w-2/3 sm:w-full h-auto sm:h-full object-cover cursor-pointer hover:scale-102 transition-transform duration-300 rounded-xl sm:rounded-none shadow-lg sm:shadow-none"
             onClick={() => setExpanded(true)}
           />
         ) : (
@@ -192,12 +192,6 @@ export default function WishlistCard({
               alt={entry.card.name}
               className="rounded-2xl shadow-2xl ring-1 ring-white/20"
             />
-            <button
-              onClick={() => setExpanded(false)}
-              className="btn btn-circle btn-sm absolute -top-2 -right-2 btn-primary border-2 border-base-100"
-            >
-              ✕
-            </button>
           </div>
         </div>
       )}
