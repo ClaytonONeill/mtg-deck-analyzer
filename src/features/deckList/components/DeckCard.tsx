@@ -19,7 +19,10 @@ import type { Deck, ScryfallCard } from '@/types';
 // Utils
 import { getCardImageUris } from '@/utils/cardImage';
 import { manaGradient } from '@/utils/manaColors';
-import { approxDeckValue, timeAgo } from '@/features/deckList/utils/deckLibrary';
+import {
+  approxDeckValue,
+  timeAgo,
+} from '@/features/deckList/utils/deckLibrary';
 
 // Icons
 import { X } from 'lucide-react';
@@ -69,7 +72,7 @@ export default function DeckCard({
     .filter((a): a is { name: string; src: string } => !!a?.src);
 
   return (
-    <div className="group card card-compact bg-base-200 border border-base-300 shadow-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]">
+    <div className="group card card-compact bg-base-200 border border-base-300 shadow-sm overflow-hidden transition-all duration-300 hover:border-primary/40 hover:shadow-[0_12px_32px_-12px_color-mix(in_oklab,var(--color-primary)_45%,transparent)]">
       {/* Color identity strip */}
       <div
         aria-hidden
@@ -171,28 +174,24 @@ export default function DeckCard({
           </span>
           {deck.versions?.length > 0 && (
             <span>
-              · {deck.versions.length} {deck.versions.length === 1 ? 'version' : 'versions'}
+              · {deck.versions.length}{' '}
+              {deck.versions.length === 1 ? 'version' : 'versions'}
             </span>
           )}
           {value > 0 && (
             <span title="Approximate, from prices saved when cards were added">
-              · ~${value.toLocaleString(undefined, { maximumFractionDigits: 0 })}
+              · ~$
+              {value.toLocaleString(undefined, { maximumFractionDigits: 0 })}
             </span>
           )}
         </p>
 
         {/* Actions */}
         <div className="card-actions flex-nowrap mt-auto pt-3">
-          <button
-            onClick={onOpen}
-            className="btn btn-sm btn-primary flex-1"
-          >
+          <button onClick={onOpen} className="btn btn-sm btn-primary flex-1">
             View
           </button>
-          <button
-            onClick={onEdit}
-            className="btn btn-sm btn-neutral flex-1"
-          >
+          <button onClick={onEdit} className="btn btn-sm btn-neutral flex-1">
             Edit
           </button>
           <button
