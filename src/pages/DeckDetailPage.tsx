@@ -1,6 +1,6 @@
 // Modules
-import { useState, useMemo, useEffect, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   Layers,
   BarChart2,
@@ -13,7 +13,7 @@ import {
   X,
   Plus,
   Check,
-} from "lucide-react";
+} from 'lucide-react';
 
 // Stores
 import {
@@ -24,57 +24,55 @@ import {
   duplicateCardInDeck,
   addStrategicObjective,
   removeStrategicObjective,
-} from "@/store/deckStore";
+} from '@/store/deckStore';
 
 // Context
-import { CardPriceProvider } from "@/context/CardPriceContext";
+import { CardPriceProvider } from '@/context/CardPriceContext';
 
 // Hooks
-import { useObjectives } from "@/hooks/useObjectives";
-import { useGallery } from "@/features/gallery/hooks/useGallery";
-import { useDeckVersions } from "@/features/deckVersions/hooks/useDeckVersions";
-import { useWishlist } from "@/hooks/useWishlist";
-import { useChartSelection } from "@/features/metrics/hooks/useChartSelection";
-import { useDeckAutosave } from "@/hooks/useDeckAutosave";
+import { useObjectives } from '@/hooks/useObjectives';
+import { useGallery } from '@/features/gallery/hooks/useGallery';
+import { useDeckVersions } from '@/features/deckVersions/hooks/useDeckVersions';
+import { useWishlist } from '@/hooks/useWishlist';
+import { useChartSelection } from '@/features/metrics/hooks/useChartSelection';
+import { useDeckAutosave } from '@/hooks/useDeckAutosave';
 
 // Context
-import { ChartSelectionProvider } from "@/features/metrics/context/ChartSelectionContext";
+import { ChartSelectionProvider } from '@/features/metrics/context/ChartSelectionContext';
 
 // Utils
 import {
   getTypeBreakdown,
   getCMCBreakdown,
   getColorDemand,
-} from "@/features/metrics/utils/deckMetrics";
-import { applyVersionToDeck } from "@/features/deckVersions/utils/versionUtils";
+} from '@/features/metrics/utils/deckMetrics';
+import { applyVersionToDeck } from '@/features/deckVersions/utils/versionUtils';
 import {
   checkCardAdd,
   getRules,
   getSideboardCount,
   isMainComplete,
-} from "@/features/formats/formats";
+} from '@/features/formats/formats';
 
 // Components
-import TypesChart from "@/features/metrics/components/TypesChart";
-import CMCChart from "@/features/metrics/components/CMCChart";
-import ColorDemandGrid from "@/features/metrics/components/ColorDemandGrid";
-import ColorPip from "@/components/ManaSymbol/ColorPip";
-import CardGallery from "@/features/gallery/components/CardGallery";
-import VersionCompare from "@/features/deckVersions/components/VersionCompare";
-import SaveVersionModal from "@/features/deckVersions/components/SaveVersionModal";
-import WishlistDeckFilter from "@/features/wishlist/components/WishlistDeckFilter";
-import SelectedCategoryModal from "@/features/metrics/components/SelectedCategoryModal";
-import HandSimulator from "@/features/simulator/components/HandSimulator";
-import ObjectivePill from "@/features/objectives/components/ObjectivePill";
-import ExportDeckModal from "@/features/deckList/components/ExportDeckModal";
-import ConfirmDelete from "@/components/ConfirmDelete/ConfirmDelete";
-import PageShell from "@/components/PageShell/PageShell";
-import RecommendationsPanel from "@/features/recommendations/components/RecommendationsPanel";
-import CommanderBackdrop from "@/features/deckList/components/CommanderBackdrop";
-import SwapOutPicker from "@/features/recommendations/components/SwapOutPicker";
-import LegalFormats, {
-  FormatBadge,
-} from "@/features/formats/components/LegalFormats";
+import TypesChart from '@/features/metrics/components/TypesChart';
+import CMCChart from '@/features/metrics/components/CMCChart';
+import ColorDemandGrid from '@/features/metrics/components/ColorDemandGrid';
+import ColorPip from '@/components/ManaSymbol/ColorPip';
+import CardGallery from '@/features/gallery/components/CardGallery';
+import VersionCompare from '@/features/deckVersions/components/VersionCompare';
+import SaveVersionModal from '@/features/deckVersions/components/SaveVersionModal';
+import WishlistDeckFilter from '@/features/wishlist/components/WishlistDeckFilter';
+import SelectedCategoryModal from '@/features/metrics/components/SelectedCategoryModal';
+import HandSimulator from '@/features/simulator/components/HandSimulator';
+import ObjectivePill from '@/features/objectives/components/ObjectivePill';
+import ExportDeckModal from '@/features/deckList/components/ExportDeckModal';
+import ConfirmDelete from '@/components/ConfirmDelete/ConfirmDelete';
+import PageShell from '@/components/PageShell/PageShell';
+import RecommendationsPanel from '@/features/recommendations/components/RecommendationsPanel';
+import CommanderBackdrop from '@/features/deckList/components/CommanderBackdrop';
+import SwapOutPicker from '@/features/recommendations/components/SwapOutPicker';
+import { FormatBadge } from '@/features/formats/components/LegalFormats';
 
 // Types
 import type {
@@ -83,26 +81,26 @@ import type {
   Objective,
   PendingSwap,
   ScryfallCard,
-} from "@/types";
-import type { RecInput } from "@/features/recommendations/utils/deckSignals";
+} from '@/types';
+import type { RecInput } from '@/features/recommendations/utils/deckSignals';
 
-type Tab = "metrics" | "gallery" | "wishlist" | "simulator" | "suggestions";
-type MetricView = "types" | "cmc" | "compare";
-type VersionId = "main" | string;
+type Tab = 'metrics' | 'gallery' | 'wishlist' | 'simulator' | 'suggestions';
+type MetricView = 'types' | 'cmc' | 'compare';
+type VersionId = 'main' | string;
 
 /** Drives the shared ConfirmDelete dialog for the three distinct, always
  * explicitly-confirmed version actions below — nothing here ever deletes
  * or promotes a version without the user clicking the matching button in
  * one of these dialogs. */
 type ConfirmAction =
-  | { type: "deleteVersion"; versionId: string; label: string }
-  | { type: "setAsMain"; versionId: string; label: string }
-  | { type: "deleteMergedVersion"; versionId: string; label: string };
+  | { type: 'deleteVersion'; versionId: string; label: string }
+  | { type: 'setAsMain'; versionId: string; label: string }
+  | { type: 'deleteMergedVersion'; versionId: string; label: string };
 
 const EMPTY_DECK: Deck = {
-  id: "",
-  name: "",
-  format: "commander",
+  id: '',
+  name: '',
+  format: 'commander',
   commander: null,
   partner: null,
   colorIdentity: [],
@@ -110,8 +108,8 @@ const EMPTY_DECK: Deck = {
   sideboard: [],
   objectives: [],
   versions: [],
-  createdAt: "",
-  updatedAt: "",
+  createdAt: '',
+  updatedAt: '',
 };
 
 function ChartDisplayToggle() {
@@ -120,14 +118,14 @@ function ChartDisplayToggle() {
     <div className="join lg:ml-4">
       <button
         onClick={() => setIsStacked(true)}
-        className={`btn btn-sm join-item ${isStacked ? "btn-primary" : "btn-ghost bg-base-300/50"}`}
+        className={`btn btn-sm join-item ${isStacked ? 'btn-primary' : 'btn-ghost bg-base-300/50'}`}
       >
         <Layers size={14} />
         Stacked
       </button>
       <button
         onClick={() => setIsStacked(false)}
-        className={`btn btn-sm join-item ${!isStacked ? "btn-primary" : "btn-ghost bg-base-300/50"}`}
+        className={`btn btn-sm join-item ${!isStacked ? 'btn-primary' : 'btn-ghost bg-base-300/50'}`}
       >
         <BarChart2 size={14} />
         Individual
@@ -145,10 +143,10 @@ export default function DeckDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [allDecks, setAllDecks] = useState<Deck[]>([]);
 
-  const [activeTab, setActiveTab] = useState<Tab>("metrics");
-  const [metricView, setMetricView] = useState<MetricView>("types");
+  const [activeTab, setActiveTab] = useState<Tab>('metrics');
+  const [metricView, setMetricView] = useState<MetricView>('types');
   const [includeLands, setIncludeLands] = useState(true);
-  const [activeVersionId, setActiveVersionId] = useState<VersionId>("main");
+  const [activeVersionId, setActiveVersionId] = useState<VersionId>('main');
   const [pendingSwaps, setPendingSwaps] = useState<PendingSwap[]>([]);
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -190,10 +188,10 @@ export default function DeckDetailPage() {
       try {
         const result = await deckStore.getById(deckId);
         if (!isMounted) return;
-        if (!result) setError("Deck not found");
+        if (!result) setError('Deck not found');
         else setDeck(result);
       } catch {
-        if (isMounted) setError("Failed to load deck");
+        if (isMounted) setError('Failed to load deck');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -251,7 +249,7 @@ export default function DeckDetailPage() {
 
   const displayDeck = useMemo<Deck>(() => {
     if (!activeDeck) return EMPTY_DECK;
-    if (activeVersionId === "main") return activeDeck;
+    if (activeVersionId === 'main') return activeDeck;
     const version = versions.find((v) => v.id === activeVersionId);
     return version ? applyVersionToDeck(activeDeck, version) : activeDeck;
   }, [activeDeck, activeVersionId, versions]);
@@ -270,9 +268,9 @@ export default function DeckDetailPage() {
   if (error || !activeDeck) {
     return (
       <PageShell className="flex flex-col items-center justify-center gap-4">
-        <p className="text-error font-bold">{error ?? "Deck not found."}</p>
+        <p className="text-error font-bold">{error ?? 'Deck not found.'}</p>
         <button
-          onClick={() => navigate("/")}
+          onClick={() => navigate('/')}
           className="btn btn-primary btn-outline btn-sm"
         >
           <ChevronLeft size={16} /> Go home
@@ -296,12 +294,12 @@ export default function DeckDetailPage() {
   const colorDemand = getColorDemand(displayDeck);
 
   const versionOptions: { value: VersionId; label: string }[] = [
-    { value: "main", label: `Main — ${activeDeck.name}` },
+    { value: 'main', label: `Main — ${activeDeck.name}` },
     ...versions.map((v) => ({ value: v.id, label: v.name })),
   ];
 
   const activeVersionLabel =
-    versionOptions.find((o) => o.value === activeVersionId)?.label ?? "Main";
+    versionOptions.find((o) => o.value === activeVersionId)?.label ?? 'Main';
 
   const handleSaveAsNewVersion = (name: string, note: string) => {
     // Branch off whatever is currently active (main or a version) so the
@@ -311,46 +309,46 @@ export default function DeckDetailPage() {
       name,
       note,
       pendingSwaps,
-      activeVersionId === "main" ? undefined : activeVersionId,
+      activeVersionId === 'main' ? undefined : activeVersionId,
     );
     setPendingSwaps([]);
     setShowSaveModal(false);
   };
 
   const handleUpdateActiveVersion = () => {
-    if (activeVersionId === "main") return;
+    if (activeVersionId === 'main') return;
     appendToVersion(activeVersionId, pendingSwaps);
     setPendingSwaps([]);
     setShowSaveModal(false);
   };
 
   const exportVersionLabel =
-    activeVersionId === "main" ? "Main Build" : activeVersionLabel;
+    activeVersionId === 'main' ? 'Main Build' : activeVersionLabel;
 
   const exportTarget: Deck =
-    activeVersionId === "main"
+    activeVersionId === 'main'
       ? displayDeck
       : { ...displayDeck, name: `${displayDeck.name} (${activeVersionLabel})` };
 
   const handleConfirmAction = () => {
     if (!confirmAction) return;
     switch (confirmAction.type) {
-      case "deleteVersion":
+      case 'deleteVersion':
         deleteVersion(confirmAction.versionId);
         if (activeVersionId === confirmAction.versionId) {
-          setActiveVersionId("main");
+          setActiveVersionId('main');
         }
         setConfirmAction(null);
         break;
-      case "setAsMain":
+      case 'setAsMain':
         promoteVersionToMain(confirmAction.versionId);
-        setActiveVersionId("main");
+        setActiveVersionId('main');
         // Merging and deleting the now-merged version are separate,
         // independently-confirmed actions — chain into a second dialog
         // rather than deleting automatically.
-        setConfirmAction({ ...confirmAction, type: "deleteMergedVersion" });
+        setConfirmAction({ ...confirmAction, type: 'deleteMergedVersion' });
         break;
-      case "deleteMergedVersion":
+      case 'deleteMergedVersion':
         deleteVersion(confirmAction.versionId);
         setConfirmAction(null);
         break;
@@ -424,7 +422,7 @@ export default function DeckDetailPage() {
   };
 
   const handleAssignObjective = (cardId: string, objectiveId: string) => {
-    if (activeVersionId === "main") {
+    if (activeVersionId === 'main') {
       assignObjective(cardId, objectiveId);
     } else {
       assignObjectiveToVersion(activeVersionId, cardId, objectiveId);
@@ -432,7 +430,7 @@ export default function DeckDetailPage() {
   };
 
   const handleUnassignObjective = (cardId: string, objectiveId: string) => {
-    if (activeVersionId === "main") {
+    if (activeVersionId === 'main') {
       unassignObjective(cardId, objectiveId);
     } else {
       unassignObjectiveFromVersion(activeVersionId, cardId, objectiveId);
@@ -451,12 +449,12 @@ export default function DeckDetailPage() {
 
   // Suggestions are EDHREC-backed, which only covers Commander.
   const tabs: { key: Tab; label: string }[] = [
-    { key: "metrics", label: "Metrics" },
-    { key: "gallery", label: "Gallery" },
-    { key: "simulator", label: "Simulator" },
-    { key: "wishlist", label: "Deck Wishlist" },
+    { key: 'metrics', label: 'Metrics' },
+    { key: 'gallery', label: 'Gallery' },
+    { key: 'simulator', label: 'Simulator' },
+    { key: 'wishlist', label: 'Deck Wishlist' },
     ...(rules.hasCommander
-      ? [{ key: "suggestions" as Tab, label: "Suggestions" }]
+      ? [{ key: 'suggestions' as Tab, label: 'Suggestions' }]
       : []),
   ];
 
@@ -476,7 +474,7 @@ export default function DeckDetailPage() {
       <PageShell>
         <div className="px-6 py-4 flex items-center justify-between border-b border-base-300 bg-base-100/50 backdrop-blur sticky top-0 z-30">
           <button
-            onClick={() => navigate("/")}
+            onClick={() => navigate('/')}
             className="btn btn-ghost btn-sm text-base-content/70 hover:text-base-content"
           >
             <ChevronLeft size={18} /> Back
@@ -490,7 +488,7 @@ export default function DeckDetailPage() {
         </div>
 
         <div
-          className={`relative mx-auto px-6 py-8 ${activeTab === "simulator" ? "lg:max-w-6xl" : "max-w-5xl"}`}
+          className={`relative mx-auto px-6 py-8 ${activeTab === 'simulator' ? 'lg:max-w-6xl' : 'max-w-5xl'}`}
         >
           <CommanderBackdrop
             commander={activeDeck.commander}
@@ -516,14 +514,14 @@ export default function DeckDetailPage() {
                   <FormatBadge deck={activeDeck} />
                 </div>
                 {rules.hasCommander && (
-                <p className="text-sm">
-                  <span className="font-semibold opacity-50">Commander:</span>{" "}
-                  {activeDeck.commander?.name ?? "None set"}
-                </p>
+                  <p className="text-sm">
+                    <span className="font-semibold opacity-50">Commander:</span>{' '}
+                    {activeDeck.commander?.name ?? 'None set'}
+                  </p>
                 )}
                 {activeDeck.partner && (
                   <p className="text-sm">
-                    <span className="font-semibold opacity-50">Partner:</span>{" "}
+                    <span className="font-semibold opacity-50">Partner:</span>{' '}
                     {activeDeck.partner.name}
                   </p>
                 )}
@@ -587,23 +585,23 @@ export default function DeckDetailPage() {
             <div className="flex flex-col items-start md:items-end gap-2 shrink-0">
               <div className="flex items-baseline gap-1">
                 <span
-                  className={`text-4xl font-mono font-black ${mainComplete ? "text-primary" : "text-base-content"}`}
+                  className={`text-4xl font-mono font-black ${mainComplete ? 'text-primary' : 'text-base-content'}`}
                 >
                   {cardCount}
                 </span>
                 <span className="text-base-content/50 text-sm font-bold">
                   / {rules.mainMin}
-                  {rules.mainMax === null && "+"} cards
+                  {rules.mainMax === null && '+'} cards
                 </span>
               </div>
               <progress
-                className={`progress w-48 ${mainComplete ? "progress-primary" : "progress-neutral"}`}
+                className={`progress w-48 ${mainComplete ? 'progress-primary' : 'progress-neutral'}`}
                 value={Math.min(cardCount, rules.mainMin)}
                 max={rules.mainMin}
               ></progress>
               {rules.sideboardMax > 0 && (
                 <span
-                  className={`text-xs md:text-sm font-mono ${sideCount > rules.sideboardMax ? "text-error font-bold" : "text-base-content/60"}`}
+                  className={`text-xs md:text-sm font-mono ${sideCount > rules.sideboardMax ? 'text-error font-bold' : 'text-base-content/60'}`}
                 >
                   Sideboard {sideCount}/{rules.sideboardMax}
                 </span>
@@ -612,14 +610,6 @@ export default function DeckDetailPage() {
           </div>
           {/* Format legality + sideboard */}
           <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-            <details className="collapse collapse-arrow bg-base-200 border border-base-300 rounded-2xl">
-              <summary className="collapse-title text-sm md:text-base font-bold">
-                Format legality
-              </summary>
-              <div className="collapse-content">
-                <LegalFormats deck={displayDeck} variant="detailed" />
-              </div>
-            </details>
             {sideboard.length > 0 && (
               <details className="collapse collapse-arrow bg-base-200 border border-base-300 rounded-2xl">
                 <summary className="collapse-title text-sm md:text-base font-bold">
@@ -667,12 +657,12 @@ export default function DeckDetailPage() {
               <Download size={16} /> Export
             </button>
 
-            {activeVersionId !== "main" && (
+            {activeVersionId !== 'main' && (
               <div className="flex items-center gap-3">
                 <button
                   onClick={() =>
                     setConfirmAction({
-                      type: "setAsMain",
+                      type: 'setAsMain',
                       versionId: activeVersionId,
                       label: activeVersionLabel,
                     })
@@ -684,7 +674,7 @@ export default function DeckDetailPage() {
                 <button
                   onClick={() =>
                     setConfirmAction({
-                      type: "deleteVersion",
+                      type: 'deleteVersion',
                       versionId: activeVersionId,
                       label: activeVersionLabel,
                     })
@@ -704,8 +694,8 @@ export default function DeckDetailPage() {
                 onClick={() => selectTab(tab.key)}
                 className={`snap-start shrink-0 px-4 py-2 rounded-full text-sm font-bold transition-all border ${
                   activeTab === tab.key
-                    ? "bg-primary text-primary-content border-primary shadow-md shadow-primary/20"
-                    : "bg-base-200 border-base-300 text-base-content/50"
+                    ? 'bg-primary text-primary-content border-primary shadow-md shadow-primary/20'
+                    : 'bg-base-200 border-base-300 text-base-content/50'
                 }`}
               >
                 {tab.label}
@@ -725,8 +715,8 @@ export default function DeckDetailPage() {
                 onClick={() => selectTab(tab.key)}
                 className={`tab h-12 font-bold transition-all ${
                   activeTab === tab.key
-                    ? "tab-active border-primary! text-primary"
-                    : "text-base-content/50"
+                    ? 'tab-active border-primary! text-primary'
+                    : 'text-base-content/50'
                 }`}
               >
                 {tab.label}
@@ -734,29 +724,29 @@ export default function DeckDetailPage() {
             ))}
           </div>
           {/* Metrics tab */}
-          {activeTab === "metrics" && (
+          {activeTab === 'metrics' && (
             <ChartSelectionProvider entries={displayDeck.entries}>
               <div className="flex flex-col gap-8">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="join bg-base-300/30 p-1">
-                    {(["types", "cmc", "compare"] as MetricView[]).map(
+                    {(['types', 'cmc', 'compare'] as MetricView[]).map(
                       (view) => (
                         <button
                           key={view}
                           onClick={() => setMetricView(view)}
-                          className={`btn btn-sm join-item border-none ${metricView === view ? "btn-primary" : "btn-ghost"}`}
+                          className={`btn btn-sm join-item border-none ${metricView === view ? 'btn-primary' : 'btn-ghost'}`}
                         >
-                          {view === "types"
-                            ? "Types"
-                            : view === "cmc"
-                              ? "Mana Curve"
-                              : "Compare"}
+                          {view === 'types'
+                            ? 'Types'
+                            : view === 'cmc'
+                              ? 'Mana Curve'
+                              : 'Compare'}
                         </button>
                       ),
                     )}
                   </div>
 
-                  {metricView !== "compare" && (
+                  {metricView !== 'compare' && (
                     <div className="flex flex-col items-left md:flex-row md:items-center gap-6">
                       <div className="form-control">
                         <label className="label cursor-pointer gap-3">
@@ -776,13 +766,13 @@ export default function DeckDetailPage() {
                   )}
                 </div>
 
-                {metricView !== "compare" && (
+                {metricView !== 'compare' && (
                   <div className="card bg-base-200 border border-base-300 shadow-sm">
                     <div className="card-body">
                       <h2 className="card-title text-xs uppercase tracking-widest opacity-50 mb-4">
-                        {metricView === "types" ? "Card Types" : "Mana Curve"}
+                        {metricView === 'types' ? 'Card Types' : 'Mana Curve'}
                       </h2>
-                      {metricView === "types" ? (
+                      {metricView === 'types' ? (
                         <TypesChart data={typeData} />
                       ) : (
                         <CMCChart data={cmcData} />
@@ -792,7 +782,7 @@ export default function DeckDetailPage() {
                   </div>
                 )}
 
-                {metricView === "compare" && (
+                {metricView === 'compare' && (
                   <VersionCompare
                     deck={activeDeck}
                     defaultTargetId={activeVersionId}
@@ -803,11 +793,11 @@ export default function DeckDetailPage() {
 
               {/* Only render the top-level modal when NOT in compare mode —
         compare panels each own their own SelectedCategoryModal */}
-              {metricView !== "compare" && <SelectedCategoryModal />}
+              {metricView !== 'compare' && <SelectedCategoryModal />}
             </ChartSelectionProvider>
           )}
           {/* Gallery tab */}
-          {activeTab === "gallery" && (
+          {activeTab === 'gallery' && (
             <CardGallery
               deckId={activeDeck.id}
               format={rules.id}
@@ -839,7 +829,7 @@ export default function DeckDetailPage() {
             />
           )}
 
-          {activeTab === "simulator" && (
+          {activeTab === 'simulator' && (
             // Keyed on the version so switching versions restarts the
             // simulator at turn 1 with the newly selected deck list.
             <HandSimulator
@@ -849,7 +839,7 @@ export default function DeckDetailPage() {
             />
           )}
           {/* Wishlist tab */}
-          {activeTab === "wishlist" && (
+          {activeTab === 'wishlist' && (
             <WishlistDeckFilter
               deckId={activeDeck.id}
               entries={wishlistEntries}
@@ -864,11 +854,11 @@ export default function DeckDetailPage() {
           )}
 
           {/* Suggestions tab */}
-          {activeTab === "suggestions" && rules.hasCommander && (
+          {activeTab === 'suggestions' && rules.hasCommander && (
             <RecommendationsPanel
               input={recInput}
               excludeCards={recExclude}
-              title={`Suggestions for ${activeVersionId === "main" ? "Main" : activeVersionLabel}`}
+              title={`Suggestions for ${activeVersionId === 'main' ? 'Main' : activeVersionLabel}`}
               renderActions={(card) => {
                 const inDeck = isInDeck(card);
                 const onWishlist = wishlistEntryFor(card)?.deckIds.includes(
@@ -885,7 +875,7 @@ export default function DeckDetailPage() {
                     >
                       <Heart size={14} className="shrink-0" />
                       <span className="truncate">
-                        {onWishlist ? "Wishlisted" : "Wishlist"}
+                        {onWishlist ? 'Wishlisted' : 'Wishlist'}
                       </span>
                     </button>
                     <button
@@ -916,7 +906,7 @@ export default function DeckDetailPage() {
                           <Plus size={14} className="shrink-0" />
                         )}
                         <span className="truncate">
-                          {inDeck ? "Already in deck" : "Add to deck"}
+                          {inDeck ? 'Already in deck' : 'Add to deck'}
                         </span>
                       </button>
                     )}
@@ -939,9 +929,9 @@ export default function DeckDetailPage() {
           />
         )}
 
-        {(swapNotice || saveStatus === "error") && (
+        {(swapNotice || saveStatus === 'error') && (
           <div className="toast toast-center toast-bottom z-50 w-full max-w-md px-4">
-            {saveStatus === "error" && (
+            {saveStatus === 'error' && (
               <div
                 role="alert"
                 className="alert alert-error shadow-lg flex flex-wrap"
@@ -968,7 +958,7 @@ export default function DeckDetailPage() {
                   type="button"
                   onClick={() => {
                     setSwapNotice(null);
-                    selectTab("gallery");
+                    selectTab('gallery');
                   }}
                   className="btn btn-sm"
                 >
@@ -1011,26 +1001,26 @@ export default function DeckDetailPage() {
             onClose={() => setConfirmAction(null)}
             onConfirm={handleConfirmAction}
             title={
-              confirmAction.type === "setAsMain"
+              confirmAction.type === 'setAsMain'
                 ? `Set "${confirmAction.label}" as the main build?`
                 : `Delete "${confirmAction.label}"?`
             }
             message={
-              confirmAction.type === "setAsMain"
-                ? "This replaces the current main deck list. This action cannot be undone."
-                : confirmAction.type === "deleteMergedVersion"
-                  ? "Its saved swaps were computed against the previous main build, so keeping it may show incorrect results if you view, compare, or export it later."
-                  : "This action cannot be undone."
+              confirmAction.type === 'setAsMain'
+                ? 'This replaces the current main deck list. This action cannot be undone.'
+                : confirmAction.type === 'deleteMergedVersion'
+                  ? 'Its saved swaps were computed against the previous main build, so keeping it may show incorrect results if you view, compare, or export it later.'
+                  : 'This action cannot be undone.'
             }
             confirmLabel={
-              confirmAction.type === "setAsMain"
-                ? "Set as Main"
-                : "Delete Version"
+              confirmAction.type === 'setAsMain'
+                ? 'Set as Main'
+                : 'Delete Version'
             }
             cancelLabel={
-              confirmAction.type === "deleteMergedVersion"
-                ? "Keep Version"
-                : "Cancel"
+              confirmAction.type === 'deleteMergedVersion'
+                ? 'Keep Version'
+                : 'Cancel'
             }
           />
         )}
